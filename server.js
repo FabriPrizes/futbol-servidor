@@ -31,7 +31,7 @@ function dejarSala(c) {
   for (const o of s) { o.sala = null; enviar(o, { t: 'fin' }); }
   s.clear();
 }
-function iniciar(unidades, modo) {
+function iniciar(unidades, modo, n = 4) {
   const eq = [[], []];
   for (const u of unidades) {
     const i = eq[0].length <= eq[1].length ? 0 : 1;
@@ -39,7 +39,7 @@ function iniciar(unidades, modo) {
   }
   const todos = eq.flat(), sala = new Set(todos);
   const jugadores = eq.flatMap((e, i) => e.map(c => ({ ...info(c), eq: i })));
-  for (const c of todos) { dejarSala(c); c.sala = sala; enviar(c, { t: 'partido', modo, host: todos[0].id, jugadores }); }
+  for (const c of todos) { dejarSala(c); c.sala = sala; enviar(c, { t: 'partido', modo, n, host: todos[0].id, jugadores }); }
 }
 setInterval(() => { if (cola.length > 1) { const u = cola; cola = []; iniciar(u, 'clasificatoria'); } }, 8000);
 
@@ -79,7 +79,7 @@ wss.on('connection', (ws, pedido) => {
     else if (m.t === 'buscar') {
       const u = ws.grupo?.size > 1 ? [...ws.grupo] : [ws];
       cola = cola.filter(x => !x.some(c => u.includes(c)));
-      if (m.modo === 'rapido') iniciar([u], 'rapido'); else cola.push(u);
+      if (m.modo === 'rapido') iniciar([u], 'rapido', [3, 4, 5].includes(m.n) ? m.n : 4); else cola.push(u);
     } else if (m.t === 'cancelar') cola = cola.filter(u => !u.includes(ws));
   });
   ws.on('close', () => {
