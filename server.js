@@ -79,7 +79,7 @@ wss.on('connection', (ws, pedido) => {
     else if (m.t === 'buscar') {
       const u = ws.grupo?.size > 1 ? [...ws.grupo] : [ws];
       cola = cola.filter(x => !x.some(c => u.includes(c)));
-      if (m.modo === 'rapido') iniciar([u], 'rapido', [3, 4, 5].includes(m.n) ? m.n : 4); else cola.push(u);
+      if (m.modo === 'rapido') iniciar([u], 'rapido', Math.max(u.length, [3, 4, 5].includes(m.n) ? m.n : 4)); else cola.push(u);
     } else if (m.t === 'cancelar') cola = cola.filter(u => !u.includes(ws));
   });
   ws.on('close', () => {
